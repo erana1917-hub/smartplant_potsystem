@@ -105,6 +105,39 @@
             </div>
 
         </div>
+        <!-- Plant Health Status -->
+<div class="health-card"><label for="selectedPlant">Select Plant:</label>
+
+<select id="selectedPlant">
+    <option value="">Choose a plant</option>
+</select>
+    <h2>🌿 Plant Health Status</h2>
+
+    <h3 id="healthStatus">Checking...</h3>
+
+    <p id="healthMessage">
+        Analysing plant conditions...
+    </p>
+
+    <h3>💡 Smart Recommendations</h3>
+
+    <ul id="recommendations">
+        <li>Waiting for sensor readings...</li>
+    </ul>
+    <div class="care-guide">
+    <h2>🌿 Personalized Care Guide</h2>
+
+    <h3 id="carePlantName">Select a plant</h3>
+
+    <p id="wateringGuide">💧 Watering: --</p>
+
+    <p id="sunlightGuide">☀️ Sunlight: --</p>
+
+    <p id="temperatureGuide">🌡️ Temperature: --</p>
+
+    <p id="careTips">🌱 Care Tips: --</p>
+</div>
+</div>
 
 
         <!-- ADD PLANT SECTION -->
@@ -196,6 +229,7 @@
 
                 document.getElementById("soil-status").innerText =
                     "Simulated reading";
+                    updateHealth(data);
 
             }
 
@@ -210,6 +244,167 @@
 
         }
 
+   
+function updateHealth(data) {
+
+    const dropdown = document.getElementById("selectedPlant");
+
+    const plantName = dropdown.options[dropdown.selectedIndex]
+        .text.toLowerCase();
+
+    // Default care settings
+    let care = {
+        minMoisture: 30,
+        maxMoisture: 80,
+        minLight: 200,
+        maxLight: 1000,
+        plantType: "General Plant"
+    };
+
+    // Money Plant settings
+    if (plantName.includes("money")) {
+        care = {
+            minMoisture: 30,
+            maxMoisture: 75,
+            minLight: 150,
+            maxLight: 1200,
+            plantType: "Money Plant"
+        };
+    }
+
+    // Aloe Vera settings
+    else if (plantName.includes("aloe")) {
+        care = {
+            minMoisture: 20,
+            maxMoisture: 60,
+            minLight: 300,
+            maxLight: 1500,
+            plantType: "Aloe Vera"
+        };
+    }
+
+    // Snake Plant settings
+    else if (plantName.includes("snake")) {
+        care = {
+            minMoisture: 20,
+            maxMoisture: 65,
+            minLight: 100,
+            maxLight: 1200,
+            plantType: "Snake Plant"
+        };
+    }
+  
+    let recommendations = [];
+
+    // Soil moisture check
+    if (data.soil_moisture < care.minMoisture) {
+        recommendations.push("💧 Soil is dry. Consider watering your " + care.plantType + ".");
+    }
+
+    if (data.soil_moisture > care.maxMoisture) {
+        recommendations.push("⚠️ Soil is too wet. Avoid watering for now.");
+    }
+
+    // Light check
+    if (data.light < care.minLight) {
+        recommendations.push("☀️ Your plant needs more light.");
+    }
+
+    if (data.light > care.maxLight) {
+        recommendations.push("🌞 Light is too strong. Consider providing shade.");
+    }
+
+    // Temperature check
+    if (data.temperature > 35) {
+        recommendations.push("🌡️ Temperature is high. Move your plant to a cooler place.");
+    }
+
+    if (data.temperature < 10) {
+        recommendations.push("🥶 Temperature is low. Protect your plant from cold.");
+    }
+
+    // Humidity check
+    if (data.humidity < 30) {
+        recommendations.push("💨 Humidity is low. Monitor your plant.");
+    }
+
+    if (data.humidity > 85) {
+        recommendations.push("💦 Humidity is high. Ensure good air circulation.");
+    }
+
+    // Display health status
+    let status = "Healthy";
+    let message = care.plantType + " conditions look good! 🌱";
+
+    if (recommendations.length > 0) {
+        status = "Needs Attention";
+        message = "Your " + care.plantType + " needs some care.";
+    } else {
+        recommendations.push("✅ Keep monitoring your plant regularly.");
+    }
+
+    document.getElementById("healthStatus").innerText = status;
+    document.getElementById("healthMessage").innerText = message;
+
+    const list = document.getElementById("recommendations");
+    list.innerHTML = "";
+
+    recommendations.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+    });
+}function updateCareGuide() {
+
+    const dropdown = document.getElementById("selectedPlant");
+
+    const plantName = dropdown.options[dropdown.selectedIndex]
+        .text.toLowerCase();
+
+    let guide = {
+        name: "General Plant",
+        watering: "Check soil before watering.",
+        sunlight: "Provide suitable indirect sunlight.",
+        temperature: "Maintain moderate temperatures.",
+        tips: "Remove dead leaves and monitor growth."
+    };
+
+    if (plantName.includes("money")) {
+        guide = {
+            name: "Money Plant",
+            watering: "Water when the top soil feels dry.",
+            sunlight: "Bright, indirect sunlight.",
+            temperature: "18°C to 30°C.",
+            tips: "Avoid overwatering and provide good drainage."
+        };
+    }
+
+    else if (plantName.includes("aloe")) {
+        guide = {
+            name: "Aloe Vera",
+            watering: "Water only when soil is completely dry.",
+            sunlight: "Bright light with some direct sunlight.",
+            temperature: "18°C to 30°C.",
+            tips: "Use well-draining soil and avoid excess water."
+        };
+    }
+
+    else if (plantName.includes("snake")) {
+        guide = {
+            name: "Snake Plant",
+            watering: "Water when the soil has dried out.",
+            sunlight: "Low to bright indirect sunlight.",
+            temperature: "18°C to 30°C.",
+            tips: "Avoid overwatering and ensure proper drainage."
+        };
+    }
+
+    document.getElementById("carePlantName").innerText = guide.name;
+    document.getElementById("wateringGuide").innerText = "💧 Watering: " + guide.watering;
+    document.getElementById("sunlightGuide").innerText = "☀️ Sunlight: " + guide.sunlight;
+    document.getElementById("temperatureGuide").innerText = "🌡️ Temperature: " + guide.temperature;
+    document.getElementById("careTips").innerText = "🌱 Care Tips: " + guide.tips;
+}
 
         // LOAD SAVED PLANTS FROM DATABASE
 
@@ -219,6 +414,19 @@
 
     const plantList = document.getElementById("plantList");
     plantList.innerHTML = "";
+    // Load plants into dropdown
+const plantDropdown = document.getElementById("selectedPlant");
+
+plantDropdown.innerHTML = '<option value="">Choose a plant</option>';
+
+plants.forEach(plant => {
+    const option = document.createElement("option");
+
+    option.value = plant.id;
+    option.textContent = plant.name;
+
+    plantDropdown.appendChild(option);
+});
 
     plants.forEach(plant => {
         const card = document.createElement("div");
@@ -250,6 +458,7 @@
         plantList.appendChild(card);
     });
  }
+          //edit plant
         async function editPlant(plant) {
     const name = prompt("Enter plant name:", plant.name);
 
@@ -284,7 +493,7 @@
     loadPlants();
 }
 
-
+//delete plant
 async function deletePlant(plantId) {
     if (!confirm("Are you sure you want to delete this plant?")) {
         return;
@@ -371,6 +580,15 @@ async function deletePlant(plantId) {
         updateSensors();
 
         loadPlants();
+        // Update health when plant selection changes
+document.getElementById("selectedPlant")
+.addEventListener("change", async function() {
+
+    const response = await fetch("/api/readings");
+    const data = await response.json();
+
+    updateHealth(data);
+});
 
         // Refresh sensor readings every 3 seconds
 
