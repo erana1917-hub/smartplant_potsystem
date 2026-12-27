@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PlantCare AI Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .plant-form {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .plant-form input {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .plant-form button {
+            background: #23834b;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .plant-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .plant-card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 5px solid #23834b;
+        }
+
+        #message {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>🌱 PlantCare AI</h2>
+
+        <div>
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+
+        <h1>Plant Dashboard 🌿</h1>
+
+        <p class="subtitle">
+            Monitor your plants and keep them healthy.
+        </p>
+
+        <!-- SENSOR SECTION -->
+
+        <div class="sensor-grid">
+
+            <div class="sensor-card">
+                <h3>Soil Moisture</h3>
+                <h2 id="soil">-- %</h2>
+                <p id="soil-status">Loading...</p>
+            </div>
+
+            <div class="sensor-card">
+                <h3>Temperature</h3>
+                <h2 id="temperature">-- °C</h2>
+                <p>Simulated reading</p>
+            </div>
+
+            <div class="sensor-card">
+                <h3>Humidity</h3>
+                <h2 id="humidity">-- %</h2>
+                <p>Simulated reading</p>
+            </div>
+
+            <div class="sensor-card">
+                <h3>Light Intensity</h3>
+                <h2 id="light">-- lux</h2>
+                <p>Simulated reading</p>
+            </div>
+
+        </div>
+
+
+        <!-- ADD PLANT SECTION -->
+
+        <div class="plant-section">
+
+            <h2>🌱 Add a New Plant</h2>
+
+            <div class="plant-form">
+
+                <form id="plantForm">
+
+                    <input
+                        type="text"
+                        id="plantName"
+                        placeholder="Enter plant name"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="plantSpecies"
+                        placeholder="Enter plant species"
+                    >
+
+                    <input
+                        type="text"
+                        id="plantLocation"
+                        placeholder="Plant location (e.g. Balcony)"
+                    >
+
+                    <button type="submit">
+                        + Add Plant
+                    </button>
+
+                </form>
+
+                <p id="message"></p>
+
+            </div>
+
+        </div>
+
+
+        <!-- SAVED PLANTS SECTION -->
+
+        <div class="plant-section">
+
+            <h2>🪴 My Plants</h2>
+
+            <div id="plantList" class="plant-list">
+
+                Loading plants...
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <script>
+
+        // UPDATE SIMULATED SENSOR READINGS
+
+        async function updateSensors() {
+
+            try {
+
+                const response = await fetch("/api/readings");
+
+                if (!response.ok) {
+                    throw new Error("API request failed");
+                }
+
+                const data = await response.json();
+
+                document.getElementById("soil").innerText =
+                    data.soil_moisture + " %";
+
+                document.getElementById("temperature").innerText =
+                    data.temperature + " °C";
+
+                document.getElementById("humidity").innerText =
+                    data.humidity + " %";
+
+                document.getElementById("light").innerText =
+                    data.light + " lux";
+
+                document.getElementById("soil-status").innerText =
+                    "Simulated reading";
+
+            }
+
+            catch (error) {
+
+                console.error("Sensor Error:", error);
+
+                document.getElementById("soil-status").innerText =
+                    "Connection error";
+
+            }
+
+        }
+
+
+        // LOAD SAVED PLANTS FROM DATABASE
+
+        async function loadPlants() {
+    const response = await fetch("/api/plants");
+    const plants = await response.json();
+
+    const plantList = document.getElementById("plantList");
+    plantList.innerHTML = "";
+
+    plants.forEach(plant => {
+        const card = document.createElement("div");
+        card.className = "plant-card";
+
+        const name = document.createElement("h3");
+        name.textContent = plant.name;
+
+        const species = document.createElement("p");
+        species.textContent = "Species: " + (plant.species || "Not added");
+
+        const location = document.createElement("p");
+        location.textContent = "Location: " + (plant.location || "Not added");
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+        editButton.onclick = () => editPlant(plant);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.onclick = () => deletePlant(plant.id);
+
+        card.appendChild(name);
+        card.appendChild(species);
+        card.appendChild(location);
+        card.appendChild(editButton);
+        card.appendChild(deleteButton);
+
+        plantList.appendChild(card);
+    });
+ }
+        async function editPlant(plant) {
+    const name = prompt("Enter plant name:", plant.name);
+
+    if (name === null) return;
+
+    const species = prompt("Enter plant species:", plant.species || "");
+    if (species === null) return;
+
+    const location = prompt("Enter plant location:", plant.location || "");
+    if (location === null) return;
+
+    const response = await fetch(`/api/plants/${plant.id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: name,
+            species: species,
+            location: location
+        })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error || "Could not update plant.");
+        return;
+    }
+
+    alert("Plant updated successfully!");
+    loadPlants();
+}
+
+
+async function deletePlant(plantId) {
+    if (!confirm("Are you sure you want to delete this plant?")) {
+        return;
+    }
+
+    const response = await fetch(`/api/plants/${plantId}`, {
+        method: "DELETE"
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error || "Could not delete plant.");
+        return;
+    }
+
+    alert("Plant deleted successfully!");
+    loadPlants();
+}
+
+
+        // ADD NEW PLANT TO DATABASE
+
+        document.getElementById("plantForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const message = document.getElementById("message");
+
+            const plantData = {
+
+                name: document.getElementById("plantName").value,
+
+                species: document.getElementById("plantSpecies").value,
+
+                location: document.getElementById("plantLocation").value
+
+            };
+
+            try {
+
+                const response = await fetch("/api/plants", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(plantData)
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Could not add plant");
+                }
+
+                message.innerText = "Plant added successfully! 🌱";
+
+                message.style.color = "green";
+
+                document.getElementById("plantForm").reset();
+
+                loadPlants();
+
+            }
+
+            catch (error) {
+
+                message.innerText = error.message;
+
+                message.style.color = "red";
+
+            }
+
+        });
+
+
+        // INITIAL LOAD
+
+        updateSensors();
+
+        loadPlants();
+
+        // Refresh sensor readings every 3 seconds
+
+        setInterval(updateSensors, 3000);
+
+    </script>
+
+</body>
+</html>
