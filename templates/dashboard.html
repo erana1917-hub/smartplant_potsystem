@@ -580,6 +580,7 @@ async function deletePlant(plantId) {
         updateSensors();
 
         loadPlants();
+        updateCareGuide();
         // Update health when plant selection changes
 document.getElementById("selectedPlant")
 .addEventListener("change", async function() {
@@ -588,6 +589,7 @@ document.getElementById("selectedPlant")
     const data = await response.json();
 
     updateHealth(data);
+    updateCareGuide();
 });
 
         // Refresh sensor readings every 3 seconds

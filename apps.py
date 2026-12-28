@@ -1,7 +1,8 @@
 
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, render_template, jsonify,redirect,request
 from config import Config
 from models import db, Plant
+import requests
 
 app = Flask(__name__)
 
@@ -16,7 +17,7 @@ with app.app_context():
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return redirect("/dashboard")
 
 
 @app.route("/dashboard")
@@ -121,6 +122,33 @@ def delete_plant(plant_id):
     db.session.commit()
 
     return jsonify({"message": "Plant deleted successfully!"})
+
+# Live Weather API
+@app.route("/api/weather")
+def weather():
+
+    url = "https://api.open-meteo.com/v1/forecast"
+
+    params = {
+        "latitude": 30.9010,
+        "longitude": 75.8573,
+        "current": "temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",
+        "timezone": "Asia/Kolkata"
+    }
+
+    try:
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+
+        weather_data = response.json()
+
+        return jsonify(weather_data)
+
+    except requests.RequestException as error:
+        return jsonify({
+            "error": "Weather service unavailable",
+            "details": str(error)
+        }), 503
 
 if __name__ == "__main__":
     app.run(debug=True)
