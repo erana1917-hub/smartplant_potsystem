@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -6,105 +5,244 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: #f4f8f2;
-    color: #203b2b;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #eef7ed;
+    color: #1a3c26;
+    display: flex;
+    min-height: 100vh;
 }
 
-.dashboard {
-    padding: 45px 7%;
+/* Sidebar Navigation */
+.sidebar {
+    width: 250px;
+    background: #1e5a35;
+    color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
 }
 
-.dashboard h1 {
+.sidebar h2 {
+    margin-bottom: 30px;
+    font-size: 24px;
+}
+
+.sidebar a {
+    color: #d1e7dd;
+    text-decoration: none;
+    padding: 12px;
+    display: block;
+    border-radius: 6px;
+    transition: background 0.3s;
+    margin-bottom: 5px;
+}
+
+.sidebar a:hover {
+    background: #164a2a;
+    color: white;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 40px;
+    overflow-y: auto;
+}
+
+h1 {
     font-size: 32px;
-    margin-bottom: 10px;
+    margin-bottom: 20px;
+    color: #166534;
 }
 
-.subtitle {
-    color: #718477;
-    margin-bottom: 35px;
+/* Sections (sidebar-based navigation) */
+.section {
+    display: none;
 }
 
+.section.active {
+    display: block;
+}
+
+/* Cards */
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin-bottom: 25px;
+}
+
+.card h2 {
+    color: #166534;
+    margin-bottom: 15px;
+}
+
+/* Sensor Grid */
 .sensor-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px;
+    margin-bottom: 30px;
 }
 
 .sensor-card {
-    background: white;
-    padding: 25px;
+    background: #ffffff;
+    padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    border-top: 4px solid #16a34a;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
 .sensor-card h3 {
     color: #54715d;
-    margin-bottom: 18px;
+    font-size: 14px;
+    margin-bottom: 10px;
 }
 
 .sensor-card h2 {
-    color: #287447;
-    font-size: 30px;
-    margin-bottom: 12px;
+    color: #166534;
+    font-size: 28px;
 }
 
-.sensor-card p {
-    color: #829187;
+/* Forms */
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #c8e6c9;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+button {
+    background: #16a34a;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #15803d;
+}
+
+.btn-sm {
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 6px;
+}
+
+.btn-danger {
+    background: #dc2626;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+}
+
+/* Health status colors */
+.status-healthy {
+    font-size: 24px;
+    font-weight: bold;
+    color: #16a34a;
+    margin-top: 15px;
+}
+
+.status-needs-attention {
+    font-size: 24px;
+    font-weight: bold;
+    color: #d97706;
+    margin-top: 15px;
+}
+
+.status-critical {
+    font-size: 24px;
+    font-weight: bold;
+    color: #dc2626;
+    margin-top: 15px;
+}
+
+.status-unknown {
+    font-size: 24px;
+    font-weight: bold;
+    color: #6b7280;
+    margin-top: 15px;
+}
+
+#healthReasons, #healthSuggestions {
     margin-top: 10px;
-}
-
-.plant-section {
-    margin-top: 40px;
-}
-
-.plant-section h2 {
-    margin-bottom: 20px;
-}
-
-@media (max-width: 800px) {
-    .sensor-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 480px) {
-    .sensor-grid {
-        grid-template-columns: 1fr;
-    }
-}
-.health-card {
-    background: white;
-    padding: 25px;
-    margin-top: 25px;
-    border-radius: 12px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
-}
-
-.health-card h2 {
-    color: #166534;
-}
-
-#healthStatus {
-    color: #15803d;
-}
-
-#recommendations {
-    line-height: 2;
-}
-.care-guide {
-    background: #f0fdf4;
-    padding: 20px;
-    margin-top: 20px;
-    border-radius: 12px;
-    border-left: 5px solid #16a34a;
-}
-
-.care-guide h2 {
-    color: #166534;
-}
-
-.care-guide p {
     line-height: 1.8;
     color: #334155;
+}
+
+#healthReasons ul, #healthSuggestions ul {
+    margin-left: 20px;
+}
+
+/* Plant List */
+.plant-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.plant-list:empty::before {
+    content: "No plants yet.";
+    color: #829187;
+}
+
+.plant-card {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.plant-card h3 {
+    color: #166534;
+    margin-bottom: 8px;
+}
+
+.plant-card p {
+    color: #4b5563;
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.plant-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+    body {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 15px;
+    }
+    .main-content {
+        padding: 20px;
+    }
 }

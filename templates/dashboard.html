@@ -1,602 +1,433 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>PlantCare AI Dashboard</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
-
-    <style>
-        .plant-form {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            margin: 20px 0;
-        }
-
-        .plant-form input {
-            display: block;
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        .plant-form button {
-            background: #23834b;
-            color: white;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .plant-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .plant-card {
-            background: white;
-            padding: 18px;
-            border-radius: 12px;
-            border-left: 5px solid #23834b;
-        }
-
-        #message {
-            margin-top: 10px;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
 </head>
-
 <body>
 
-    <nav class="navbar">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
         <h2>🌱 PlantCare AI</h2>
-
-        <div>
-            <a href="/">Home</a>
-            <a href="/dashboard">Dashboard</a>
-        </div>
+        <a href="#" data-section="dashboard">📊 Dashboard</a>
+        <a href="#" data-section="plants">🪴 My Plants</a>
+        <a href="#" data-section="analytics">📈 Analytics</a>
+        <a href="#" data-section="chat">🤖 AI Assistant</a>
+        <a href="#" data-section="disease">🦠 Disease Detection</a>
+        <a href="#" data-section="notifications">🔔 Notifications</a>
     </nav>
 
-    <main class="dashboard">
+    <!-- Main Content -->
+    <main class="main-content">
 
-        <h1>Plant Dashboard 🌿</h1>
-
-        <p class="subtitle">
-            Monitor your plants and keep them healthy.
-        </p>
-
-        <!-- SENSOR SECTION -->
-
-        <div class="sensor-grid">
-
-            <div class="sensor-card">
-                <h3>Soil Moisture</h3>
-                <h2 id="soil">-- %</h2>
-                <p id="soil-status">Loading...</p>
+        <!-- DASHBOARD SECTION -->
+        <section id="section-dashboard" class="section active">
+            <h1>Dashboard</h1>
+            <div class="sensor-grid">
+                <div class="sensor-card">
+                    <h3>Soil Moisture</h3>
+                    <h2 id="soil">-- %</h2>
+                </div>
+                <div class="sensor-card">
+                    <h3>Temperature</h3>
+                    <h2 id="temperature">-- °C</h2>
+                </div>
+                <div class="sensor-card">
+                    <h3>Humidity</h3>
+                    <h2 id="humidity">-- %</h2>
+                </div>
+                <div class="sensor-card">
+                    <h3>Light Intensity</h3>
+                    <h2 id="light">-- lux</h2>
+                </div>
             </div>
-
-            <div class="sensor-card">
-                <h3>Temperature</h3>
-                <h2 id="temperature">-- °C</h2>
-                <p>Simulated reading</p>
+            <div class="card" id="health-card">
+                <h2>🌿 Plant Health Status</h2>
+                <label for="healthPlantSelect">Select Plant:</label>
+                <select id="healthPlantSelect"><option value="">Choose a plant</option></select>
+                <div id="healthStatus" class="status-healthy">Checking...</div>
+                <div id="healthReasons"></div>
+                <div id="healthSuggestions"></div>
             </div>
-
-            <div class="sensor-card">
-                <h3>Humidity</h3>
-                <h2 id="humidity">-- %</h2>
-                <p>Simulated reading</p>
-            </div>
-
-            <div class="sensor-card">
-                <h3>Light Intensity</h3>
-                <h2 id="light">-- lux</h2>
-                <p>Simulated reading</p>
-            </div>
-
-        </div>
-        <!-- Plant Health Status -->
-<div class="health-card"><label for="selectedPlant">Select Plant:</label>
-
-<select id="selectedPlant">
-    <option value="">Choose a plant</option>
-</select>
-    <h2>🌿 Plant Health Status</h2>
-
-    <h3 id="healthStatus">Checking...</h3>
-
-    <p id="healthMessage">
-        Analysing plant conditions...
-    </p>
-
-    <h3>💡 Smart Recommendations</h3>
-
-    <ul id="recommendations">
-        <li>Waiting for sensor readings...</li>
-    </ul>
-    <div class="care-guide">
-    <h2>🌿 Personalized Care Guide</h2>
-
-    <h3 id="carePlantName">Select a plant</h3>
-
-    <p id="wateringGuide">💧 Watering: --</p>
-
-    <p id="sunlightGuide">☀️ Sunlight: --</p>
-
-    <p id="temperatureGuide">🌡️ Temperature: --</p>
-
-    <p id="careTips">🌱 Care Tips: --</p>
-</div>
-</div>
-
-
-        <!-- ADD PLANT SECTION -->
-
-        <div class="plant-section">
-
-            <h2>🌱 Add a New Plant</h2>
-
-            <div class="plant-form">
-
+            <div class="card" id="add-plant">
+                <h2>🌱 Add a New Plant</h2>
                 <form id="plantForm">
-
-                    <input
-                        type="text"
-                        id="plantName"
-                        placeholder="Enter plant name"
-                        required
-                    >
-
-                    <input
-                        type="text"
-                        id="plantSpecies"
-                        placeholder="Enter plant species"
-                    >
-
-                    <input
-                        type="text"
-                        id="plantLocation"
-                        placeholder="Plant location (e.g. Balcony)"
-                    >
-
-                    <button type="submit">
-                        + Add Plant
-                    </button>
-
+                    <input type="text" id="plantName" placeholder="Plant name" required>
+                    <input type="text" id="plantSpecies" placeholder="Species (e.g. Pothos)">
+                    <input type="text" id="plantLocation" placeholder="Location (e.g. Balcony)">
+                    <input type="file" id="plantImage" accept="image/*">
+                    <textarea id="plantCareInstructions" placeholder="Care instructions (watering frequency, light needs, etc.)"></textarea>
+                    <button type="submit">+ Add Plant</button>
                 </form>
-
                 <p id="message"></p>
-
             </div>
+        </section>
 
-        </div>
+        <!-- MY PLANTS SECTION -->
+        <section id="section-plants" class="section">
+            <h1>My Plants</h1>
+            <div id="plantList" class="plant-list">Loading plants...</div>
+        </section>
 
-
-        <!-- SAVED PLANTS SECTION -->
-
-        <div class="plant-section">
-
-            <h2>🪴 My Plants</h2>
-
-            <div id="plantList" class="plant-list">
-
-                Loading plants...
-
+        <!-- ANALYTICS SECTION -->
+        <section id="section-analytics" class="section">
+            <h1>📈 Plant Analytics</h1>
+            <div class="card" style="max-width: 700px;">
+                <h2>📊 Sensor History Trends</h2>
+                <select id="chartDays">
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="365">Last year</option>
+                </select>
+                <div id="chart-container" style="height: 300px; background: #f8fff8; border-radius: 8px; padding: 15px;">
+                    <canvas id="sensorChart"></canvas>
+                </div>
             </div>
+        </section>
 
-        </div>
+        <!-- AI ASSISTANT SECTION -->
+        <section id="section-chat" class="section">
+            <h1>🤖 AI Plant Care Assistant</h1>
+            <div class="card" style="max-width: 700px;">
+                <label for="chatPlantSelect">Ask about a specific plant (optional):</label>
+                <select id="chatPlantSelect"><option value="">General question</option></select>
+                <div id="chatMessages" style="height: 300px; overflow-y: auto; border: 1px solid #c8e6c9; border-radius: 8px; padding: 15px; margin: 15px 0; background: #f8fff8;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="chatInput" placeholder="Ask about watering, sunlight, diseases, fertilizers..." style="flex: 1;">
+                    <button id="chatSend">Send</button>
+                </div>
+                <div id="chatError" style="color: red; margin-top: 10px; min-height: 20px;"></div>
+            </div>
+        </section>
+
+        <!-- DISEASE DETECTION SECTION -->
+        <section id="section-disease" class="section">
+            <h1>🦠 AI Disease Detection</h1>
+            <div class="card" style="max-width: 700px;">
+                <p style="margin-bottom: 15px; color: #54715d;">Upload a clear photo of a plant leaf for AI analysis.</p>
+                <input type="file" id="diseaseImage" accept="image/*">
+                <div id="diseasePreview" style="margin: 15px 0; min-height: 100px;"></div>
+                <button id="diseaseAnalyze">Analyze</button>
+                <div id="diseaseResult" style="margin-top: 20px; white-space: pre-wrap;"></div>
+                <p id="diseaseError" style="color: red; margin-top: 10px;"></p>
+            </div>
+        </section>
+
+        <!-- NOTIFICATIONS SECTION -->
+        <section id="section-notifications" class="section">
+            <h1>🔔 Notifications &amp; Reminders</h1>
+            <div id="notificationsList" class="plant-list">Loading...</div>
+        </section>
 
     </main>
 
-
     <script>
+        // ===== UTILITIES =====
+        const api = {
+            get: url => fetch(url).then(r => r.json()),
+            post: (url, data) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(r => r.json()),
+            put: (url, data) => fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(r => r.json()),
+            del: url => fetch(url, { method: 'DELETE' }).then(r => r.json())
+        };
 
-        // UPDATE SIMULATED SENSOR READINGS
+        let allPlants = [];
 
-        async function updateSensors() {
-
-            try {
-
-                const response = await fetch("/api/readings");
-
-                if (!response.ok) {
-                    throw new Error("API request failed");
-                }
-
-                const data = await response.json();
-
-                document.getElementById("soil").innerText =
-                    data.soil_moisture + " %";
-
-                document.getElementById("temperature").innerText =
-                    data.temperature + " °C";
-
-                document.getElementById("humidity").innerText =
-                    data.humidity + " %";
-
-                document.getElementById("light").innerText =
-                    data.light + " lux";
-
-                document.getElementById("soil-status").innerText =
-                    "Simulated reading";
-                    updateHealth(data);
-
-            }
-
-            catch (error) {
-
-                console.error("Sensor Error:", error);
-
-                document.getElementById("soil-status").innerText =
-                    "Connection error";
-
-            }
-
+        function escapeHtml(text) {
+            return String(text).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         }
 
-   
-function updateHealth(data) {
-
-    const dropdown = document.getElementById("selectedPlant");
-
-    const plantName = dropdown.options[dropdown.selectedIndex]
-        .text.toLowerCase();
-
-    // Default care settings
-    let care = {
-        minMoisture: 30,
-        maxMoisture: 80,
-        minLight: 200,
-        maxLight: 1000,
-        plantType: "General Plant"
-    };
-
-    // Money Plant settings
-    if (plantName.includes("money")) {
-        care = {
-            minMoisture: 30,
-            maxMoisture: 75,
-            minLight: 150,
-            maxLight: 1200,
-            plantType: "Money Plant"
-        };
-    }
-
-    // Aloe Vera settings
-    else if (plantName.includes("aloe")) {
-        care = {
-            minMoisture: 20,
-            maxMoisture: 60,
-            minLight: 300,
-            maxLight: 1500,
-            plantType: "Aloe Vera"
-        };
-    }
-
-    // Snake Plant settings
-    else if (plantName.includes("snake")) {
-        care = {
-            minMoisture: 20,
-            maxMoisture: 65,
-            minLight: 100,
-            maxLight: 1200,
-            plantType: "Snake Plant"
-        };
-    }
-  
-    let recommendations = [];
-
-    // Soil moisture check
-    if (data.soil_moisture < care.minMoisture) {
-        recommendations.push("💧 Soil is dry. Consider watering your " + care.plantType + ".");
-    }
-
-    if (data.soil_moisture > care.maxMoisture) {
-        recommendations.push("⚠️ Soil is too wet. Avoid watering for now.");
-    }
-
-    // Light check
-    if (data.light < care.minLight) {
-        recommendations.push("☀️ Your plant needs more light.");
-    }
-
-    if (data.light > care.maxLight) {
-        recommendations.push("🌞 Light is too strong. Consider providing shade.");
-    }
-
-    // Temperature check
-    if (data.temperature > 35) {
-        recommendations.push("🌡️ Temperature is high. Move your plant to a cooler place.");
-    }
-
-    if (data.temperature < 10) {
-        recommendations.push("🥶 Temperature is low. Protect your plant from cold.");
-    }
-
-    // Humidity check
-    if (data.humidity < 30) {
-        recommendations.push("💨 Humidity is low. Monitor your plant.");
-    }
-
-    if (data.humidity > 85) {
-        recommendations.push("💦 Humidity is high. Ensure good air circulation.");
-    }
-
-    // Display health status
-    let status = "Healthy";
-    let message = care.plantType + " conditions look good! 🌱";
-
-    if (recommendations.length > 0) {
-        status = "Needs Attention";
-        message = "Your " + care.plantType + " needs some care.";
-    } else {
-        recommendations.push("✅ Keep monitoring your plant regularly.");
-    }
-
-    document.getElementById("healthStatus").innerText = status;
-    document.getElementById("healthMessage").innerText = message;
-
-    const list = document.getElementById("recommendations");
-    list.innerHTML = "";
-
-    recommendations.forEach(item => {
-        const li = document.createElement("li");
-        li.textContent = item;
-        list.appendChild(li);
-    });
-}function updateCareGuide() {
-
-    const dropdown = document.getElementById("selectedPlant");
-
-    const plantName = dropdown.options[dropdown.selectedIndex]
-        .text.toLowerCase();
-
-    let guide = {
-        name: "General Plant",
-        watering: "Check soil before watering.",
-        sunlight: "Provide suitable indirect sunlight.",
-        temperature: "Maintain moderate temperatures.",
-        tips: "Remove dead leaves and monitor growth."
-    };
-
-    if (plantName.includes("money")) {
-        guide = {
-            name: "Money Plant",
-            watering: "Water when the top soil feels dry.",
-            sunlight: "Bright, indirect sunlight.",
-            temperature: "18°C to 30°C.",
-            tips: "Avoid overwatering and provide good drainage."
-        };
-    }
-
-    else if (plantName.includes("aloe")) {
-        guide = {
-            name: "Aloe Vera",
-            watering: "Water only when soil is completely dry.",
-            sunlight: "Bright light with some direct sunlight.",
-            temperature: "18°C to 30°C.",
-            tips: "Use well-draining soil and avoid excess water."
-        };
-    }
-
-    else if (plantName.includes("snake")) {
-        guide = {
-            name: "Snake Plant",
-            watering: "Water when the soil has dried out.",
-            sunlight: "Low to bright indirect sunlight.",
-            temperature: "18°C to 30°C.",
-            tips: "Avoid overwatering and ensure proper drainage."
-        };
-    }
-
-    document.getElementById("carePlantName").innerText = guide.name;
-    document.getElementById("wateringGuide").innerText = "💧 Watering: " + guide.watering;
-    document.getElementById("sunlightGuide").innerText = "☀️ Sunlight: " + guide.sunlight;
-    document.getElementById("temperatureGuide").innerText = "🌡️ Temperature: " + guide.temperature;
-    document.getElementById("careTips").innerText = "🌱 Care Tips: " + guide.tips;
-}
-
-        // LOAD SAVED PLANTS FROM DATABASE
-
-        async function loadPlants() {
-    const response = await fetch("/api/plants");
-    const plants = await response.json();
-
-    const plantList = document.getElementById("plantList");
-    plantList.innerHTML = "";
-    // Load plants into dropdown
-const plantDropdown = document.getElementById("selectedPlant");
-
-plantDropdown.innerHTML = '<option value="">Choose a plant</option>';
-
-plants.forEach(plant => {
-    const option = document.createElement("option");
-
-    option.value = plant.id;
-    option.textContent = plant.name;
-
-    plantDropdown.appendChild(option);
-});
-
-    plants.forEach(plant => {
-        const card = document.createElement("div");
-        card.className = "plant-card";
-
-        const name = document.createElement("h3");
-        name.textContent = plant.name;
-
-        const species = document.createElement("p");
-        species.textContent = "Species: " + (plant.species || "Not added");
-
-        const location = document.createElement("p");
-        location.textContent = "Location: " + (plant.location || "Not added");
-
-        const editButton = document.createElement("button");
-        editButton.textContent = "Edit";
-        editButton.onclick = () => editPlant(plant);
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.onclick = () => deletePlant(plant.id);
-
-        card.appendChild(name);
-        card.appendChild(species);
-        card.appendChild(location);
-        card.appendChild(editButton);
-        card.appendChild(deleteButton);
-
-        plantList.appendChild(card);
-    });
- }
-          //edit plant
-        async function editPlant(plant) {
-    const name = prompt("Enter plant name:", plant.name);
-
-    if (name === null) return;
-
-    const species = prompt("Enter plant species:", plant.species || "");
-    if (species === null) return;
-
-    const location = prompt("Enter plant location:", plant.location || "");
-    if (location === null) return;
-
-    const response = await fetch(`/api/plants/${plant.id}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            name: name,
-            species: species,
-            location: location
-        })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        alert(result.error || "Could not update plant.");
-        return;
-    }
-
-    alert("Plant updated successfully!");
-    loadPlants();
-}
-
-//delete plant
-async function deletePlant(plantId) {
-    if (!confirm("Are you sure you want to delete this plant?")) {
-        return;
-    }
-
-    const response = await fetch(`/api/plants/${plantId}`, {
-        method: "DELETE"
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        alert(result.error || "Could not delete plant.");
-        return;
-    }
-
-    alert("Plant deleted successfully!");
-    loadPlants();
-}
-
-
-        // ADD NEW PLANT TO DATABASE
-
-        document.getElementById("plantForm")
-        .addEventListener("submit", async function(event) {
-
-            event.preventDefault();
-
-            const message = document.getElementById("message");
-
-            const plantData = {
-
-                name: document.getElementById("plantName").value,
-
-                species: document.getElementById("plantSpecies").value,
-
-                location: document.getElementById("plantLocation").value
-
-            };
-
-            try {
-
-                const response = await fetch("/api/plants", {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify(plantData)
-
-                });
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.error || "Could not add plant");
-                }
-
-                message.innerText = "Plant added successfully! 🌱";
-
-                message.style.color = "green";
-
-                document.getElementById("plantForm").reset();
-
-                loadPlants();
-
-            }
-
-            catch (error) {
-
-                message.innerText = error.message;
-
-                message.style.color = "red";
-
-            }
-
+        // ===== SIDEBAR NAVIGATION =====
+        document.querySelectorAll('.sidebar a').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                document.querySelectorAll('.sidebar a').forEach(x => x.style.background = '');
+                a.style.background = '#164a2a';
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById('section-' + a.dataset.section).classList.add('active');
+            });
         });
 
+        // ===== SENSOR REFRESH =====
+        function updateSensors() {
+            api.get('/api/readings').then(data => {
+                document.getElementById('soil').innerText = data.soil_moisture + ' %';
+                document.getElementById('temperature').innerText = data.temperature + ' °C';
+                document.getElementById('humidity').innerText = data.humidity + ' %';
+                document.getElementById('light').innerText = data.light + ' lux';
+            }).catch(err => console.error('Sensor Error:', err));
+        }
 
-        // INITIAL LOAD
+        // ===== PLANT LOADING =====
+        async function loadPlants() {
+            allPlants = await api.get('/api/plants');
+            renderPlantList();
+            populateDropdowns();
+        }
 
+        function renderPlantList() {
+            const list = document.getElementById('plantList');
+            list.innerHTML = '';
+            if (allPlants.length === 0) {
+                list.innerHTML = '<p style="color:#829187;">No plants yet. Add one from the Dashboard.</p>';
+                return;
+            }
+            allPlants.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'plant-card';
+                card.innerHTML = `
+                    <h3>${escapeHtml(p.name)}</h3>
+                    ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">` : ''}
+                    <p><strong>Species:</strong> ${escapeHtml(p.species || 'N/A')}</p>
+                    <p><strong>Location:</strong> ${escapeHtml(p.location || 'N/A')}</p>
+                    <p><strong>Planted:</strong> ${p.planting_date || 'N/A'}</p>
+                    <p><strong>Last Watered:</strong> ${p.last_watered || 'Never'}</p>
+                    <p><strong>Next Watering:</strong> ${p.next_watering_date || 'N/A'}</p>
+                    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                        <button class="btn-sm" onclick="editPlant(${p.id})">✏️ Edit</button>
+                        <button class="btn-sm" onclick="waterPlant(${p.id})">💧 Mark Watered</button>
+                        <button class="btn-sm btn-danger" onclick="deletePlant(${p.id})">🗑️ Delete</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function populateDropdowns() {
+            ['healthPlantSelect', 'chatPlantSelect'].forEach(id => {
+                const sel = document.getElementById(id);
+                const current = sel.value;
+                sel.innerHTML = (id === 'healthPlantSelect' ? '<option value="">Choose a plant</option>' : '<option value="">General question</option>');
+                allPlants.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.name;
+                    sel.appendChild(opt);
+                });
+                if (current) sel.value = current;
+            });
+        }
+
+        // ===== ADD PLANT =====
+        document.getElementById('plantForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const msg = document.getElementById('message');
+            const file = document.getElementById('plantImage').files[0];
+            const submitData = {
+                name: document.getElementById('plantName').value,
+                species: document.getElementById('plantSpecies').value,
+                location: document.getElementById('plantLocation').value,
+                care_instructions: document.getElementById('plantCareInstructions').value
+            };
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    submitData.image_url = reader.result;
+                    doPost(submitData);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                doPost(submitData);
+            }
+            function doPost(d) {
+                api.post('/api/plants', d).then(r => {
+                    if (r.id) {
+                        msg.innerText = 'Plant added successfully! 🌱';
+                        msg.style.color = 'green';
+                        document.getElementById('plantForm').reset();
+                        loadPlants();
+                    } else {
+                        msg.innerText = r.error || 'Failed to add plant';
+                        msg.style.color = 'red';
+                    }
+                }).catch(err => {
+                    msg.innerText = 'Error: ' + err.message;
+                    msg.style.color = 'red';
+                });
+            }
+        });
+
+        // ===== PLANT ACTIONS =====
+        function editPlant(id) {
+            const p = allPlants.find(x => x.id === id);
+            if (!p) return;
+            const name = prompt('Plant name:', p.name);
+            if (name === null) return;
+            const species = prompt('Species:', p.species || '');
+            if (species === null) return;
+            const location = prompt('Location:', p.location || '');
+            if (location === null) return;
+            api.put('/api/plants/' + id, { name, species, location }).then(r => {
+                if (r.message) {
+                    loadPlants();
+                } else {
+                    alert(r.error || 'Update failed');
+                }
+            });
+        }
+
+        function waterPlant(id) {
+            if (!confirm('Mark this plant as watered now?')) return;
+            api.post('/api/plants/' + id + '/water', {}).then(r => {
+                alert(r.message || 'Done');
+                loadPlants();
+            }).catch(err => alert('Error: ' + err.message));
+        }
+
+        function deletePlant(id) {
+            if (!confirm('Delete this plant and all its history?')) return;
+            api.del('/api/plants/' + id).then(r => {
+                alert(r.message || 'Done');
+                loadPlants();
+            }).catch(err => alert('Error: ' + err.message));
+        }
+
+        // ===== HEALTH CHECK =====
+        document.getElementById('healthPlantSelect').addEventListener('change', async () => {
+            const id = document.getElementById('healthPlantSelect').value;
+            if (!id) {
+                document.getElementById('healthStatus').innerText = 'Select a plant';
+                document.getElementById('healthReasons').innerHTML = '';
+                document.getElementById('healthSuggestions').innerHTML = '';
+                return;
+            }
+            const data = await api.get('/api/plants/' + id + '/health');
+            const statusEl = document.getElementById('healthStatus');
+            statusEl.innerText = data.status;
+            statusEl.className = 'status-' + data.status.toLowerCase().replace(' ', '-');
+            document.getElementById('healthReasons').innerHTML = '<strong>Reasons:</strong><ul>' + data.reasons.map(r => '<li>' + escapeHtml(r) + '</li>').join('') + '</ul>';
+            document.getElementById('healthSuggestions').innerHTML = '<strong>Suggestions:</strong><ul>' + data.suggestions.map(s => '<li>' + escapeHtml(s) + '</li>').join('') + '</ul>';
+        });
+
+        // ===== AI CHAT =====
+        document.getElementById('chatSend').addEventListener('click', sendChat);
+        document.getElementById('chatInput').addEventListener('keypress', e => { if (e.key === 'Enter') sendChat(); });
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const q = input.value.trim();
+            if (!q) return;
+            const plantId = document.getElementById('chatPlantSelect').value || null;
+            appendChat('You', q);
+            input.value = '';
+            const err = document.getElementById('chatError');
+            err.innerText = '';
+            api.post('/api/chat', { question: q, plant_id: plantId }).then(r => {
+                if (r.response) appendChat('PlantCare AI', r.response);
+                else { err.innerText = r.error || 'No response'; }
+            }).catch(err => { err.innerText = 'Error: ' + err.message; });
+        }
+        function appendChat(sender, text) {
+            const div = document.getElementById('chatMessages');
+            const p = document.createElement('p');
+            p.innerHTML = '<strong>' + escapeHtml(sender) + ':</strong> ' + escapeHtml(text).replace(/\n/g, '<br>');
+            div.appendChild(p);
+            div.scrollTop = div.scrollHeight;
+        }
+
+        // ===== DISEASE DETECTION =====
+        const diseaseImg = document.getElementById('diseaseImage');
+        const preview = document.getElementById('diseasePreview');
+        diseaseImg.addEventListener('change', () => {
+            preview.innerHTML = '';
+            if (diseaseImg.files[0]) {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(diseaseImg.files[0]);
+                img.style.maxWidth = '300px';
+                img.style.borderRadius = '8px';
+                preview.appendChild(img);
+            }
+        });
+        document.getElementById('diseaseAnalyze').addEventListener('click', async () => {
+            const file = diseaseImg.files[0];
+            if (!file) { document.getElementById('diseaseError').innerText = 'Please select an image first.'; return; }
+            if (file.size > 5 * 1024 * 1024) { document.getElementById('diseaseError').innerText = 'Image too large (max 5MB).'; return; }
+            document.getElementById('diseaseError').innerText = '';
+            document.getElementById('diseaseResult').innerText = 'Analyzing...';
+            const reader = new FileReader();
+            reader.onload = () => {
+                api.post('/api/disease-detection', { image: reader.result }).then(r => {
+                    document.getElementById('diseaseResult').innerText = r.response || r.error || 'No response';
+                }).catch(err => { document.getElementById('diseaseResult').innerText = 'Error: ' + err.message; });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // ===== NOTIFICATIONS =====
+        async function loadNotifications() {
+            const data = await api.get('/api/notifications');
+            const list = document.getElementById('notificationsList');
+            list.innerHTML = '';
+            if (data.length === 0) {
+                list.innerHTML = '<p style="color:#829187;">All good! No urgent notifications.</p>';
+                return;
+            }
+            data.forEach(n => {
+                const card = document.createElement('div');
+                card.className = 'plant-card';
+                card.style.borderLeft = n.type === 'watering' ? '5px solid #16a34a' : '5px solid #dc2626';
+                card.innerHTML = `<h3>${escapeHtml(n.plant_name)}</h3><p>${escapeHtml(n.message)}</p>`;
+                list.appendChild(card);
+            });
+        }
+
+        // ===== SENSOR HISTORY CHARTS =====
+        let sensorChart = null;
+        function loadSensorChart(plantId, days) {
+            api.get(`/api/plants/${plantId}/sensor-history?days=${days}`).then(data => {
+                if (!data.length) { alert('No sensor history available for this plant.'); return; }
+                const labels = data.map(r => r.timestamp);
+                const soil = data.map(r => r.soil_moisture);
+                const temp = data.map(r => r.temperature);
+                const humidity = data.map(r => r.humidity);
+                const light = data.map(r => r.light);
+
+                const ctx = document.getElementById('sensorChart').getContext('2d');
+                if (sensorChart) sensorChart.destroy();
+
+                sensorChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Soil Moisture', data: soil, borderColor: '#16a34a', backgroundColor: 'rgba(22, 163, 74, 0.1)', tension: 0.3 },
+                            { label: 'Temperature', data: temp, borderColor: '#54715d', backgroundColor: 'rgba(84, 113, 93, 0.1)', tension: 0.3 },
+                            { label: 'Humidity', data: humidity, borderColor: '#287447', backgroundColor: 'rgba(40, 116, 71, 0.1)', tension: 0.3 },
+                            { label: 'Light', data: light, borderColor: '#23834b', backgroundColor: 'rgba(35, 131, 75, 0.1)', tension: 0.3 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Value' } }
+                        }
+                    }
+                });
+            }).catch(err => console.error('Chart load error:', err));
+        }
+
+        document.getElementById('chartDays').addEventListener('change', e => {
+            const plantId = document.getElementById('healthPlantSelect').value;
+            const days = parseInt(e.target.value);
+            if (plantId) loadSensorChart(plantId, days);
+        });
+
+        document.getElementById('healthPlantSelect').addEventListener('change', e => {
+            const plantId = e.target.value;
+            if (plantId) {
+                loadSensorChart(plantId, 7);
+            }
+        });
+
+        // ===== INIT =====
         updateSensors();
-
         loadPlants();
-        updateCareGuide();
-        // Update health when plant selection changes
-document.getElementById("selectedPlant")
-.addEventListener("change", async function() {
-
-    const response = await fetch("/api/readings");
-    const data = await response.json();
-
-    updateHealth(data);
-    updateCareGuide();
-});
-
-        // Refresh sensor readings every 3 seconds
-
-        setInterval(updateSensors, 3000);
-
+        loadNotifications();
+        setInterval(updateSensors, 10000);
+        setInterval(loadNotifications, 30000);
     </script>
-
 </body>
 </html>

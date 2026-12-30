@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Claude and IDE local folders
+.claude/
+.vscode/
+

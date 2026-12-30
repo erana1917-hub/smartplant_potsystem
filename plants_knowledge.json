@@ -1,0 +1,17 @@
+{
+  "money_plant": {
+    "care_tips": "Likes bright indirect light. Avoid direct sunlight. Water when top inch is dry.",
+    "fertilizer": "Use balanced liquid fertilizer once a month during growing season.",
+    "pests": "Watch out for spider mites and aphids."
+  },
+  "aloe_vera": {
+    "care_tips": "Needs bright, direct sunlight. Let soil dry out completely between waterings.",
+    "fertilizer": "Use succulent-specific fertilizer, not needed often.",
+    "pests": "Rarely bothered by pests, but watch for root rot if overwatered."
+  },
+  "snake_plant": {
+    "care_tips": "Very hardy. Thrives in low to bright indirect light. Water sparingly.",
+    "fertilizer": "Use an all-purpose cactus fertilizer during spring/summer.",
+    "pests": "Generally pest-free. Overwatering is the biggest killer."
+  }
+}
