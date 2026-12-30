@@ -225,4 +225,4 @@ __marimo__/
 # Claude and IDE local folders
 .claude/
 .vscode/
-
+instance/
